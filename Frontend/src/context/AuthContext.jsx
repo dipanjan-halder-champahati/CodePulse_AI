@@ -21,18 +21,25 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
+  // API base URL from env with dev fallback
+  const API_BASE_URL =
+    (typeof import.meta !== "undefined" &&
+      import.meta.env &&
+      import.meta.env.VITE_BACKEND_URL) ||
+    "http://localhost:9000";
+
   const loginWithGoogle = async (response) => {
     try {
       setLoading(true);
       setError(null);
 
-      console.log("hit....")
-      const result = await axios.post("http://localhost:9000/auth/google", {
+      console.log("hit....");
+      const result = await axios.post(`${API_BASE_URL}/auth/google`, {
         token: response.credential,
       });
 
       console.log("post");
-      console.log({result});
+      console.log({ result });
 
       if (result.data.success) {
         const { token: jwtToken, user: userData } = result.data;
@@ -59,7 +66,7 @@ export function AuthProvider({ children }) {
     try {
       setLoading(true);
       setError(null);
-      const result = await axios.post("http://localhost:9000/auth/github", {
+      const result = await axios.post(`${API_BASE_URL}/auth/github`, {
         code,
       });
 
