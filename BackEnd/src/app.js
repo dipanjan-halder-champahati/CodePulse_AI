@@ -7,8 +7,27 @@ const cors = require("cors");
 
 const app = express();
 
+// Allow multiple origins via env; fallback includes localhost and deployed frontend
+const defaultAllowed = [
+  "http://localhost:5173",
+  "https://code-pulse-ai-e2jn.vercel.app",
+];
+
+const allowedOrigins = (process.env.FRONTEND_ORIGINS || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const whitelist = allowedOrigins.length ? allowedOrigins : defaultAllowed;
+
 const corsOptions = {
-  origin: "http://localhost:5173",
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl) and whitelisted origins
+    if (!origin || whitelist.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error("Not allowed by CORS"));
+  },
   credentials: true,
   optionsSuccessStatus: 200,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
